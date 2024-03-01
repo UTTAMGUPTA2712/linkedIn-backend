@@ -1,0 +1,83 @@
+version: '3.9'
+
+services:
+  # postgres DB service
+  postgres_db:
+    image: postgres:16.1-alpine3.18
+    container_name: local_pgdb
+    restart: always
+    ports:
+      - "5432:5432"
+    env_file:
+      - ./.env.dev
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - users_network
+  
+  #pgAdmin
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin4_container
+    restart: always
+    ports:
+      - "8888:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: user@mail.com
+      PGADMIN_DEFAULT_PASSWORD: password
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - users_network
+  
+  # # RabbitMQ service
+  # rabbitmq:
+  #   container_name: message_broker
+  #   image: 'rabbitmq:3.8-management-alpine'
+  #   restart: always
+  #   ports:
+  #     # HTTP management UI
+  #     - 15673:15672
+  #     # AMQP protocol port
+  #     - 5672:5672
+  #   volumes:
+  #       - rabbitmq:/var/lib/rabbitmq/
+  #       - rabbitmq_logs:/var/log/rabbitmq
+  #   networks:
+  #     - users_network
+  
+  # Backend service
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - 8080:8080
+    volumes:
+      - .:/app
+      - /app/node_modules
+    networks:
+      - users_network
+    env_file:
+      - ./.env.dev
+    depends_on:
+      - postgres_db
+      - pgadmin
+    restart: on-failure
+    command: >
+     sh -c "cp ./startup.sh /tmp/ &&
+             sed -i 's/\\r\$//' /tmp/startup.sh &&
+             chmod +x /tmp/startup.sh &&
+             /tmp/startup.sh &&
+             npm run up &&
+             npm run dev"
+
+networks:
+  users_network:
+    driver: bridge
+
+volumes:
+  pg_data: {}
+  pgadmin_data: {}
+  # rabbitmq: {}
+  # rabbitmq_logs: {}

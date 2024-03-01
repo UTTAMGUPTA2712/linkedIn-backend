@@ -1,0 +1,332 @@
+openapi: "3.0.0"
+info:
+  title: Users Api
+
+  version: "1.0.0"
+  description: Users microservice.
+servers:
+  - url: http://api.example.com/v1
+paths:
+  /users:
+    get:
+      summary: Get list of users
+      description: Returns an array containing all academic users
+      tags:
+        - users
+      parameters:
+        - name: "name"
+          in: query
+          example: DODE-2023
+          description: "user name"
+          schema:
+            type: string
+        - name: "user_ids"
+          in: query
+          description: "user ids"
+          schema:
+            type: array
+            items:
+              type: string
+              format: uuid
+        - name: "archive"
+          in: query
+          description: "Show and hide deleted users"
+          example: true
+          schema:
+            type: boolean
+            enum:
+              - true
+              - false
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/list_response"
+                  - type: object
+                    properties:
+                      rows:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/user_response_schema"
+        "204":
+          $ref: "#/components/responses/no_content"
+        "400":
+          $ref: "#/components/responses/invalid_payload"
+        "500":
+          $ref: "#/components/responses/internal_server_error"
+
+    post:
+      summary: Create a new user
+      description: Create a new user for academic users
+      tags:
+        - users
+      requestBody:
+        description: Request body to create academic user
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/user_request_schema"
+        required: true
+      responses:
+        "201":
+          description: user created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/user_response_schema"
+        "400":
+          $ref: "#/components/responses/invalid_payload"
+        "500":
+          $ref: "#/components/responses/internal_server_error"
+
+  /users/${user_id}:
+    get:
+      summary: Get a user by a user id
+      description: Retrieves the academic user using the user_id
+      tags:
+        - users
+      parameters:
+        - name: user_id
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+          in: path
+          required: true
+          description: Unique identifier for the academic user
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/user_response_schema"
+        "400":
+          $ref: "#/components/responses/invalid_payload"
+        "409":
+          $ref: "#/components/responses/resource_conflict"
+        "404":
+          $ref: "#/components/responses/not_found"
+        "500":
+          $ref: "#/components/responses/internal_server_error"
+
+    put:
+      summary: Edit the user
+      description: Updates the academic user
+      tags:
+        - users
+      parameters:
+        - name: user_id
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+          in: path
+          required: true
+          description: Unique identifier for the academic user
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: Request body to edit the academic user
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/user_request_schema"
+        required: true
+      responses:
+        "200":
+          description: user updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/user_response_schema"
+        "400":
+          $ref: "#/components/responses/invalid_payload"
+        "409":
+          $ref: "#/components/responses/resource_conflict"
+        "404":
+          $ref: "#/components/responses/not_found"
+        "500":
+          $ref: "#/components/responses/internal_server_error"
+
+    patch:
+      summary: Restore the user
+      description: Restores the academic user
+      tags:
+        - users
+      parameters:
+        - name: user_id
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+          in: path
+          required: true
+          description: Unique identifier for the academic user
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: user restored successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/user_response_schema"
+        "400":
+          $ref: "#/components/responses/invalid_payload"
+        "404":
+          $ref: "#/components/responses/not_found"
+        "500":
+          $ref: "#/components/responses/internal_server_error"
+
+    delete:
+      summary: Delete the user
+      description: Deletes the academic user
+      tags:
+        - users
+      parameters:
+        - name: user_id
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+          in: path
+          required: true
+          description: Unique identifier for the academic user
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: user deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: user deleted successfully
+        "400":
+          $ref: "#/components/responses/invalid_payload"
+        "404":
+          $ref: "#/components/responses/not_found"
+        "500":
+          $ref: "#/components/responses/internal_server_error"
+
+components:
+  schemas:
+    user_schema:
+      type: object
+      properties:
+        name:
+          type: string
+          example: uttam gupta
+          description: Name of the user
+        email:
+          type: string
+          example: uttamgupta2712@gmail.com
+          description: Email of the user
+        password:
+          type: string
+          example: "123456"
+          description: Password of the user
+        status:
+          type: string
+          example: active
+          description: Status of the user
+          enum:
+            - active
+            - inactive
+
+    user_request_schema:
+      allOf:
+        - $ref: "#/components/schemas/user_schema"
+
+    user_response_schema:
+      allOf:
+        - type: object
+          properties:
+            uuid:
+              type: string
+              format: uuid
+        - $ref: "#/components/schemas/user_schema"
+        - type: object
+          properties:
+            created_at:
+              type: string
+              format: date-time
+              description: Creation date and time
+              example: "2023-07-25T08:30:00Z"
+            updated_at:
+              type: string
+              format: date-time
+              description: Updation date and time
+              example: "2023-07-25T08:30:00Z"
+            deleted_at:
+              type: string
+              format: date-time
+              description: Deletion date and time
+              example: null
+
+    list_response:
+      type: object
+      properties:
+        total:
+          type: number
+          example: 20
+          description: Total number of users
+        rows:
+          type: string
+          description: set this data type to array
+
+  responses:
+    invalid_payload:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: Invalid Payload
+
+    internal_server_error:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+
+    no_content:
+      description: No content found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: No content found
+
+    not_found:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: Requested resource not found
+
+    resource_conflict:
+      description: Conflict with the current state of a resource
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: Same resource already exists
