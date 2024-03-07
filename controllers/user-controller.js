@@ -1,5 +1,5 @@
 const { user_service } = require("../services");
-const { handle_error } = require("../lib/error_handler");
+const { handle_error } = require("../lib/error-handler");
 
 /**
  * Controller function to retrieve a filtered list of users based on request parameters.

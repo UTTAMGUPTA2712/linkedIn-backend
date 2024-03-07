@@ -16,6 +16,7 @@ const express = require('express');
 const cors = require('cors');
 const app = express();
 const { createServer } = require('http');
+
 // Enable JSON and URL-encoded request body parsing with extended size limits
 app.use(express.json({ limit: '50mb', extended: true }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
@@ -34,6 +35,12 @@ app.use(function (req, res, next) {
   res.status(404).json({ error: 'Unable to find the requested resource!' });
 });
 
+// Create a server instance
+const server = createServer(app);
+
+// Establish socket.io connection
+const io = require('./config/socket').connect_to_socket(server);
+
 // Handle 500 - Any server error
 process.on("uncaughtException", function (err) {
   console.error("Uncaught exception:", err);
@@ -43,7 +50,7 @@ process.on("uncaughtException", function (err) {
 process.on("unhandledRejection", (reason, p) => {
   console.error("Unhandled rejection at:", p, "reason:", reason);
 });
-const server = createServer(app);
+
 // Start the server only if not running in test environment
 if (process.env.NODE_ENV !== "test") {
   server.listen(global.port, () => {
@@ -52,4 +59,4 @@ if (process.env.NODE_ENV !== "test") {
   });
 }
 
-module.exports = { app, server };
+module.exports = { app, server, io };

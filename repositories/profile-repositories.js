@@ -22,11 +22,10 @@ class profile_repository extends base_repository {
   constructor(payload) {
     super(payload);
     this.#returning_columns = [
-      "uuid",
-      "name",
-      "email",
-      "status",
-      "password",
+      "summary",
+      "job_title",
+      "industry",
+      "location",
       "created_at",
       "updated_at",
       "deleted_at",

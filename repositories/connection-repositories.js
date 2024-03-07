@@ -23,10 +23,9 @@ class connection_repository extends base_repository {
     super(payload);
     this.#returning_columns = [
       "uuid",
-      "name",
-      "email",
+      "sender",
+      "reciever",
       "status",
-      "password",
       "created_at",
       "updated_at",
       "deleted_at",

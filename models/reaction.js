@@ -23,7 +23,7 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: false,
     },
     user_id: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.UUID,
       allowNull: false,
       references: {
         model: 'users',
@@ -64,6 +64,12 @@ module.exports = (sequelize, DataTypes) => {
       createdAt: "created_at",
       updatedAt: "updated_at",
       deletedAt: "deleted_at",
+      // indexes: [
+      //   {
+      //     unique: true,
+      //     fields: ['user_id', 'post_id']
+      //   }
+      // ],
       hooks: {
         afterCreate: (data, options) => {
           delete data.dataValues.id;

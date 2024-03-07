@@ -38,21 +38,23 @@ module.exports = {
         allowNull: false,
         defaultValue: false,
       },
-      createdAt: {
+      user_type: {
+        type: Sequelize.ENUM("admin", "user"),
+        allowNull: false,
+        defaultValue: "user",
+      },
+      created_at: {
         type: Sequelize.DATE,
-        field: "created_at",
         defaultValue: Sequelize.NOW,
         allowNull: false,
       },
-      updatedAt: {
+      updated_at: {
         type: Sequelize.DATE,
-        field: "updated_at",
         defaultValue: Sequelize.NOW,
         allowNull: false,
       },
-      deletedAt: {
+      deleted_at: {
         type: Sequelize.DATE,
-        field: "deleted_at",
       },
     });
   },

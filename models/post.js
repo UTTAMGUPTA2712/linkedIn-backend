@@ -52,27 +52,13 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.ARRAY(DataTypes.STRING),
       validate: {
         isArrayOfStrings(value) {
+          console.log('value: ', value);
           if (!Array.isArray(value) || value.some((item) => typeof item !== 'string')) {
             throw new Error('Media must be an array of strings');
           }
         }
       }
     },
-    // reaction_data: {
-    //   type: DataTypes.ARRAY(DataTypes.JSONB),
-    //   validate: {
-    //     isArrayOfObjects(value) {
-    //       if (!Array.isArray(value)) {
-    //         throw new Error('Reaction data must be an array');
-    //       }
-    //       value.forEach((item) => {
-    //         if (typeof item !== 'object' || Object.keys(item).length !== 2 || !('reaction_type' in item) || !('count' in item)) {
-    //           throw new Error('Each object in reaction data must have exactly two keys: reaction_type and count');
-    //         }
-    //       });
-    //     }
-    //   }
-    // },
   },
     {
       sequelize,

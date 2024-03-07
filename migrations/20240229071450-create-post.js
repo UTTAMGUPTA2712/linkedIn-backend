@@ -30,24 +30,18 @@ module.exports = {
       media: {
         type: Sequelize.ARRAY(Sequelize.STRING),
       },
-      // reaction_data: {
-      //   type: Sequelize.ARRAY(Sequelize.JSONB),
-      // },
-      createdAt: {
+      created_at: {
         type: Sequelize.DATE,
-        field: "created_at",
         defaultValue: Sequelize.NOW,
         allowNull: false,
       },
-      updatedAt: {
+      updated_at: {
         type: Sequelize.DATE,
-        field: "updated_at",
         defaultValue: Sequelize.NOW,
         allowNull: false,
       },
-      deletedAt: {
+      deleted_at: {
         type: Sequelize.DATE,
-        field: "deleted_at",
       },
     });
   },

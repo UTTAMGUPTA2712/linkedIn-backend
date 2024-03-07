@@ -1,4 +1,4 @@
-const { post } = require("../models");
+const { post, reaction } = require("../models");
 const { sequelize } = require("../config/db-connection");
 const { base_repository } = require("./base-repositories");
 const { Op, Sequelize } = require("sequelize");
@@ -23,10 +23,8 @@ class post_repository extends base_repository {
     super(payload);
     this.#returning_columns = [
       "uuid",
-      "name",
-      "email",
-      "status",
-      "password",
+      "content",
+      "media",
       "created_at",
       "updated_at",
       "deleted_at",
@@ -58,7 +56,14 @@ class post_repository extends base_repository {
     if (post_ids && post_ids.length) criteria.uuid = { [Op.in]: post_ids };
     if (archive && JSON.parse(archive)) paranoid = false;
 
-    return this.find_and_count_all(criteria, [], offset, limit, order, paranoid, attributes);
+    const include = [
+      {
+        model: reaction,
+        // attributes: ["uuid", "username", "profile_image"],
+        // updateOnDuplicate: [],
+      },
+    ];
+    return this.find_and_count_all(criteria, include, offset, limit, order, paranoid, attributes);
   }
 
   /**
@@ -71,6 +76,13 @@ class post_repository extends base_repository {
   async create_post(post, transaction) {
     let options = {
       transaction,
+      include: [
+        {
+          model: reaction,
+          // attributes: ["uuid", "username", "profile_image"],
+          // updateOnDuplicate: [],
+        },
+      ],
     };
 
     return this.create(post, options);

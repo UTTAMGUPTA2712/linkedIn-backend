@@ -1,5 +1,5 @@
 const { post_service } = require("../services");
-const { handle_error } = require("../lib/error_handler");
+const { handle_error } = require("../lib/error-handler");
 
 /**
  * Controller function to retrieve a filtered list of posts based on request parameters.

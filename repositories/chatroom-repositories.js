@@ -24,9 +24,9 @@ class chatroom_repository extends base_repository {
     this.#returning_columns = [
       "uuid",
       "name",
-      "email",
-      "status",
-      "password",
+      "description",
+      "profile_image",
+      "type",
       "created_at",
       "updated_at",
       "deleted_at",

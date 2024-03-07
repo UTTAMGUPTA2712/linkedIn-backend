@@ -29,21 +29,18 @@ module.exports = {
         type: Sequelize.ENUM("like", "love", "haha", "wow", "sad", "angry"),
         allowNull: false,
       },
-      createdAt: {
+      created_at: {
         type: Sequelize.DATE,
-        field: "created_at",
         defaultValue: Sequelize.NOW,
         allowNull: false,
       },
-      updatedAt: {
+      updated_at: {
         type: Sequelize.DATE,
-        field: "updated_at",
         defaultValue: Sequelize.NOW,
         allowNull: false,
       },
-      deletedAt: {
+      deleted_at: {
         type: Sequelize.DATE,
-        field: "deleted_at",
       },
     });
   },
