@@ -30,7 +30,6 @@ Object.keys(db).forEach(modelName => {
 });
 
 db.sequelize = sequelize;
-console.log('db: ', db);
 db.Sequelize = Sequelize;
 
 module.exports = db;

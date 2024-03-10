@@ -57,12 +57,14 @@ class post_repository extends base_repository {
     if (archive && JSON.parse(archive)) paranoid = false;
 
     const include = [
-      {
-        model: reaction,
-        // attributes: ["uuid", "username", "profile_image"],
-        // updateOnDuplicate: [],
+      { 
+        model: reaction, 
+        as: 'reactions',
+        // attributes: ['type',[sequelize.fn('COUNT', sequelize.col('type')), 'count']],
+        group: 'type',
       },
     ];
+    console.log('include: ', include);
     return this.find_and_count_all(criteria, include, offset, limit, order, paranoid, attributes);
   }
 
@@ -76,13 +78,14 @@ class post_repository extends base_repository {
   async create_post(post, transaction) {
     let options = {
       transaction,
-      include: [
-        {
-          model: reaction,
-          // attributes: ["uuid", "username", "profile_image"],
-          // updateOnDuplicate: [],
+       include : [
+        { 
+          model: reaction, 
+          as: 'reactions',
+          // attributes: ['type',[sequelize.fn('COUNT', sequelize.col('type')), 'count']],
+          group: 'type',
         },
-      ],
+      ]
     };
 
     return this.create(post, options);
@@ -98,8 +101,21 @@ class post_repository extends base_repository {
   async get_post_by_id(post_id, paranoid = true) {
     let criteria = { uuid: post_id };
     const attributes = { exclude: ["id"] };
+    const include= [
+      { 
+        model: reaction, 
+        as: 'reactions',
+        attributes: ['type',[sequelize.fn('COUNT', sequelize.col('type')), 'count']],
+        group: ['type'],
+      },
 
-    return this.find_one(criteria, [], paranoid, attributes);
+        // {
+          // model: reaction,
+          // attributes: ["uuid", "username", "profile_image"],
+          // updateOnDuplicate: [],
+        // },
+      ]
+    return this.find_one(criteria, include, paranoid, attributes);
   }
 
   /**
@@ -111,9 +127,9 @@ class post_repository extends base_repository {
    * @returns {Promise<Array>} - A Promise that resolves to an array containing the number of affected rows and the edited post object.
    */
   async edit_post(post_id, post, transaction) {
+    console.log('post: ', post);
     let criteria = { uuid: post_id };
-
-    return this.update(criteria, post, [], transaction, this.#returning_columns);
+    return this.update(criteria, post, include, transaction, this.#returning_columns);
   };
 
   /**

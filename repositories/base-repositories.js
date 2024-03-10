@@ -100,7 +100,7 @@ exports.base_repository = class base_repository {
   async find_and_count_all(criteria, include = [], offset = 0, limit = 10, order, paranoid = true, attributes) {
     return await this.model.findAndCountAll({
       where: criteria,
-      // include: include,
+      include: include,
       offset,
       limit,
       order,

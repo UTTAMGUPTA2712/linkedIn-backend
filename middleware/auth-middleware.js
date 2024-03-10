@@ -1,6 +1,7 @@
 const { verify_token } = require("../lib/utils");
 
 exports.authtenticate = async (req, res, next) => {
+    console.log('authtenticate: ', );
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
 
@@ -16,7 +17,8 @@ exports.authtenticate = async (req, res, next) => {
 }
 
 exports.admin = async (req, res, next) => {
-    if (req.token.title !== "admin") {
+    console.log('admin: ', );
+    if (req.token.user_type !== "admin") {
         return res.status(401).json({ error: "Unauthorized." });
     }
     next();

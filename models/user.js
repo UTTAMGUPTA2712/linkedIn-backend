@@ -60,10 +60,6 @@ module.exports = (sequelize, DataTypes) => {
           msg: "Password is required.",
         },
       },
-      set: async (value) => {
-        const password = await encrypt_password(value);
-        this.setDataValue('password', password.hash);
-      }
     },
     status: {
       type: DataTypes.ENUM("active", "inactive"),
@@ -128,10 +124,10 @@ module.exports = (sequelize, DataTypes) => {
       updatedAt: "updated_at",
       deletedAt: "deleted_at",
       hooks: {
-        // beforeCreate: async (data, options) => {
-        //   const password = await encrypt_password(data.dataValues.password);
-        //   data.dataValues.password = password.hash;
-        // },
+        beforeCreate: async (data, options) => {
+          const password = await encrypt_password(data.dataValues.password);
+          data.dataValues.password = password.hash;
+        },
         afterCreate: (data, options) => {
           delete data.dataValues.id;
         }

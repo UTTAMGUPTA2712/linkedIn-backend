@@ -71,6 +71,7 @@ class user_repository extends base_repository {
    * @returns {Promise<Object>} - A Promise that resolves to the created user object.
    */
   async create_user(user, transaction) {
+    console.log('user: ', user);
     let options = {
       transaction,
     };
