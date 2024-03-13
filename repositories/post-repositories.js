@@ -46,10 +46,15 @@ class post_repository extends base_repository {
    * @param {boolean} archive - The soft delete option.
    * @returns {Promise<Object>} - A Promise that resolves to an object containing the filtered list of posts and the total count.
    */
-  async get_filtered_posts({ user_id, post_ids }, { order_type, order_column, offset, limit }, archive) {
+  async get_filtered_posts({ user_id, post_ids }, token, { order_type, order_column, offset, limit }, archive) {
     let criteria = {};
     let paranoid = true;
-    const attributes = { exclude: ["id"] };
+    const attributes = {
+      exclude: ["id"],
+      include: [
+        [sequelize.literal(`(SELECT COUNT(*) FROM reactions WHERE user_id='${token.uuid}' and post_id=id)`), 'is_user_reacted'],
+      ]
+    };
     const order = [[order_column, order_type]];
 
     if (user_id) criteria.user_id = { [Op.eq]: user_id };
@@ -57,14 +62,14 @@ class post_repository extends base_repository {
     if (archive && JSON.parse(archive)) paranoid = false;
 
     const include = [
-      { 
-        model: reaction, 
-        as: 'reactions',
-        // attributes: ['type',[sequelize.fn('COUNT', sequelize.col('type')), 'count']],
-        group: 'type',
-      },
+      // { 
+      //   model: reaction, 
+      //   as: 'reactions',
+      //   // attributes: ['type',[sequelize.fn('COUNT', sequelize.col('type')), 'count']],
+      //   group: 'type',
+      // },
     ];
-    console.log('include: ', include);
+    // console.log('include: ', include);
     return this.find_and_count_all(criteria, include, offset, limit, order, paranoid, attributes);
   }
 
@@ -78,12 +83,12 @@ class post_repository extends base_repository {
   async create_post(post, transaction) {
     let options = {
       transaction,
-       include : [
-        { 
-          model: reaction, 
+      include: [
+        {
+          model: reaction,
           as: 'reactions',
           // attributes: ['type',[sequelize.fn('COUNT', sequelize.col('type')), 'count']],
-          group: 'type',
+          // group: 'type',
         },
       ]
     };
@@ -98,24 +103,20 @@ class post_repository extends base_repository {
    * @param {boolean} paranoid - The flag to indicate whether to include soft-deleted records.
    * @returns {Promise<Object>} - A Promise that resolves to the retrieved post object.
    */
-  async get_post_by_id(post_id, paranoid = true) {
+  async get_post_by_id(post_id, user_id, paranoid = true) {
     let criteria = { uuid: post_id };
-    const attributes = { exclude: ["id"] };
-    const include= [
-      { 
-        model: reaction, 
-        as: 'reactions',
-        attributes: ['type',[sequelize.fn('COUNT', sequelize.col('type')), 'count']],
-        group: ['type'],
-      },
-
-        // {
-          // model: reaction,
-          // attributes: ["uuid", "username", "profile_image"],
-          // updateOnDuplicate: [],
-        // },
+    const [data] = await sequelize.query('(SELECT type, COUNT(*) FROM reactions WHERE post_id=5 GROUP BY reactions.type)')
+    console.log('data: ', data);
+    const attributes = {
+      exclude: ["id"],
+      include: [
+        [sequelize.literal(`(SELECT COUNT(*) FROM reactions WHERE user_id='${user_id}' and post_id=id)`), 'is_user_reacted'],
       ]
-    return this.find_one(criteria, include, paranoid, attributes);
+    };
+    const include = [];
+
+    const response = await this.find_one(criteria, include, paranoid, attributes);
+    return { ...response?.toJSON(), reactions: data };
   }
 
   /**

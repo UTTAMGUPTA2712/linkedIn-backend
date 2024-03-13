@@ -43,14 +43,14 @@ exports.validating_query_parameters = async (payload) => {
 exports.get_filtered_posts = async (payload) => {
   payload = await this.validating_query_parameters(payload);
   let { user_id = "", post_ids = [], archive = false, page = 1, limit = 10, order, order_column } = payload.query;
-
+  const token = payload.token;
   let options = find_paginated(page, limit);
   let offset = options.offset;
   limit = options.limit;
 
   let order_type = order || "DESC";
   order_column = order_column || "updated_at";
-  let response = await post_repository_obj.get_filtered_posts({ user_id, post_ids }, { order_type, order_column, offset, limit }, archive);
+  let response = await post_repository_obj.get_filtered_posts({ user_id, post_ids }, token, { order_type, order_column, offset, limit }, archive);
   // response.total = response.count;
   // if (response.count === 0) {
   //   let total = await post_repository_obj.find_one();
@@ -94,8 +94,9 @@ exports.create_post = async (payload) => {
  * @returns {Promise<Object>} - A Promise that resolves to the retrieved post object.
  */
 exports.get_post_by_id = async (payload) => {
+  const { uuid } = payload.token
   const { post_id } = payload.params;
-  const response = await post_repository_obj.get_post_by_id(post_id);
+  const response = await post_repository_obj.get_post_by_id(post_id, uuid);
   return response;
 };
 

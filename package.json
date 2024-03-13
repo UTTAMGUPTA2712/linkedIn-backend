@@ -4,6 +4,7 @@
   "description": "This User Api microservice.",
   "main": "server.js",
   "scripts": {
+    "setup": "npm install && npm run db:create && npm run up && npm run seed",
     "prestart": "npm install",
     "predev": "npm install",
     "start": "node server.js",
